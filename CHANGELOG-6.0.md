@@ -1,5 +1,18 @@
 # Changelog for Version 6.0
 
+## 6.0.1
+
+### Bug Fixes
+
+- **BCC addresses are blind copies again.** The SMTP wrapper (`smtp://`, `tls://`, `ssl://` and the other
+  PHPMailer connections) wrote each BCC address into a `Bcc:` header of the message, so every recipient could
+  read it, and the BCC address did not receive the mail. BCC addresses are now added as recipients and never
+  written into the message. The Amazon SES wrapper (`ses://`) also wrote BCC addresses into the raw message;
+  it now leaves them out and passes every recipient (To, CC and BCC) to SES as destinations. The sendmail,
+  Mailgun and fake wrappers were not affected.
+
+## 6.0.0
+
 Version 6.0 represents a major update to the MailWrapper library, focusing on improved type safety, modern PHP standards, and enhanced null-safety checks. This release includes several breaking changes that require attention when upgrading from version 5.x.
 
 ## New Features

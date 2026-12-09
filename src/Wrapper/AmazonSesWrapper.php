@@ -8,6 +8,7 @@ use ByJG\Mail\Envelope;
 use ByJG\Mail\Exception\InvalidEMailException;
 use ByJG\Mail\Exception\InvalidMessageFormatException;
 use ByJG\Mail\SendResult;
+use ByJG\Mail\Util;
 use PHPMailer\PHPMailer\Exception;
 
 class AmazonSesWrapper extends PHPMailerWrapper
@@ -58,6 +59,11 @@ class AmazonSesWrapper extends PHPMailerWrapper
 
         $result = $ses->sendRawEmail(
             [
+                // The MIME message has no Bcc header: SES must get every recipient here
+                'Destinations' => array_map(
+                    fn(string $email) => Util::decomposeEmail($email)['email'],
+                    array_merge($envelope->getTo(), $envelope->getCC(), $envelope->getBCC())
+                ),
                 'RawMessage' => [
                     'Data' => $message,
                 ]

@@ -3,6 +3,7 @@
 namespace ByJG\Mail\Wrapper;
 
 use ByJG\Mail\Envelope;
+use ByJG\Mail\Exception\MailApiException;
 use ByJG\Mail\Exception\InvalidEMailException;
 use ByJG\Mail\Exception\InvalidMessageFormatException;
 use ByJG\Mail\SendResult;
@@ -28,6 +29,7 @@ class SendMailWrapper extends PHPMailerWrapper
      * @param Envelope $envelope
      * @return SendResult
      * @throws Exception
+     * @throws MailApiException When mail() does not accept the message
      * @throws InvalidEMailException
      * @throws InvalidMessageFormatException
      */
@@ -38,18 +40,40 @@ class SendMailWrapper extends PHPMailerWrapper
 
         $mail = $this->prepareMailer($envelope);
 
-        // Call the preSend to set all PHPMailer variables and get the correct header and body;
+        // PHPMailer's mail() mode builds the headers mail() expects: no To and no Subject (mail() writes
+        // them from its arguments), a Bcc header for sendmail -t to read, and CRLF line endings
+        $mail->isMail();
         $messageParts = $mail->getMessageEnvelopeParts();
 
-        // Fix BCC header because PHPMailer does not send to us
-        foreach ($envelope->getBCC() as $bccEmail) {
-            $messageParts['header'] .= 'Bcc: ' . $bccEmail . "\n";
-        }
+        $to = trim(substr($mail->addrAppend('To', $mail->getToAddresses()), strlen('To:')));
+        $subject = $mail->encodeHeader($mail->secureHeader($mail->Subject));
 
-        foreach ($envelope->getTo() as $toEmail) {
-            mail($toEmail, $envelope->getSubject(), $messageParts['body'], $messageParts['header']);
+        // A single call: sendmail -t delivers to every address in the To, Cc and Bcc headers
+        $accepted = $this->phpMail(
+            $to,
+            $subject,
+            $messageParts['body'],
+            $messageParts['header'],
+            $mail->getSendmailParams()
+        );
+        if (!$accepted) {
+            throw new MailApiException('mail() did not accept the message for delivery');
         }
 
         return new SendResult(true, $mail->getLastMessageID());
+    }
+
+    /**
+     * Calls PHP's mail(). The only place that talks to the system: a test can override it.
+     *
+     * @param string|null $params The extra sendmail parameters (the envelope sender), or null for none
+     */
+    protected function phpMail(string $to, string $subject, string $body, string $headers, ?string $params): bool
+    {
+        if ($params === null) {
+            return mail($to, $subject, $body, $headers);
+        }
+
+        return mail($to, $subject, $body, $headers, $params);
     }
 }

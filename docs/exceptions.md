@@ -8,7 +8,7 @@ MailWrapper defines several exception classes to handle different error conditio
 
 ## Exception Hierarchy
 
-All MailWrapper exceptions extend standard PHP exceptions, allowing you to catch them individually or as a group.
+Each MailWrapper exception extends `\Exception` directly. There is no common base class: catch them individually, or catch `\Exception`.
 
 ```text
 \Exception
@@ -28,6 +28,10 @@ Thrown when email validation fails.
 **Common causes:**
 - Missing sender address
 - Missing recipient address
+
+`BaseWrapper::validate()` throws it before sending. Every bundled wrapper validates, `FakeSenderWrapper` included.
+The format of an address is not checked here: a malformed address is rejected by the library behind
+the wrapper (`PHPMailer\PHPMailer\Exception` for SMTP, SES and SendMail).
 
 **Example:**
 
@@ -123,7 +127,10 @@ try {
 
 ### MailApiException
 
-Thrown when an email API returns an error.
+Thrown by `MailgunApiWrapper` when Mailgun answers with a status other than 200, or without a message id,
+and by `SendMailWrapper` when PHP's `mail()` does not accept the message.
+The other wrappers let the exception of the library behind them through: `PHPMailer\PHPMailer\Exception`
+for SMTP, the AWS SDK exceptions for SES.
 
 **Common causes:**
 - Invalid API credentials

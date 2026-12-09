@@ -3,11 +3,12 @@
 namespace ByJG\Mail\Wrapper;
 
 use ByJG\Mail\Envelope;
+use ByJG\Mail\Exception\InvalidEMailException;
 use ByJG\Mail\SendResult;
 
 /**
- * Sends nothing and always succeeds. Every envelope it is given is kept, so a test can
- * check what the application would have sent with getSent().
+ * Sends nothing. It validates the envelope like the other wrappers, then keeps it and
+ * succeeds, so a test can check what the application would have sent with getSent().
  */
 class FakeSenderWrapper extends BaseWrapper
 {
@@ -20,9 +21,14 @@ class FakeSenderWrapper extends BaseWrapper
         return ['fake', 'fakesender'];
     }
 
+    /**
+     * @throws InvalidEMailException
+     */
     #[\Override]
     public function send(Envelope $envelope): SendResult
     {
+        $this->validate($envelope);
+
         self::$sent[] = $envelope;
         return new SendResult(true, 'fake-id-123');
     }

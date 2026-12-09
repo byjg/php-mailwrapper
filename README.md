@@ -100,14 +100,16 @@ MailWrapper is organized into three main components:
 
 | Scheme     | Description                        | URI Pattern                              |
 |:-----------|:-----------------------------------|:-----------------------------------------|
-| smtp       | SMTP over insecure connection      | `smtp://username:password@host:25`       |
+| smtp       | SMTP, no SSL/TLS forced (*)        | `smtp://username:password@host:25`       |
 | tls        | SMTP over secure TLS connection    | `tls://username:password@host:587`       |
 | ssl        | SMTP over secure SSL connection    | `ssl://username:password@host:465`       |
 | sendmail   | PHP's built-in mail() function     | `sendmail://localhost`                   |
 | mailgun    | Mailgun API                        | `mailgun://YOUR_API_KEY@YOUR_DOMAIN`     |
 | ses        | Amazon SES API                     | `ses://ACCESS_KEY_ID:SECRET_KEY@REGION`  |
-| fakesender | Testing (does nothing)             | `fakesender://localhost`                 |
+| fakesender | Testing (sends nothing)            | `fakesender://localhost`                 |
 | fake       | Alias of `fakesender`              | `fake://localhost`                       |
+
+(*) PHPMailer still upgrades the connection with STARTTLS when the server offers it.
 
 See [Connection Strings](docs/connection-strings.md) for detailed configuration examples.
 

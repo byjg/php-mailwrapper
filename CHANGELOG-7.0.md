@@ -5,7 +5,13 @@
 
 ## Breaking Changes
 
-- None.
+- `FakeSenderWrapper::send()` now validates the envelope like the other wrappers: an
+  envelope without a recipient or a sender throws `InvalidEMailException` and is not kept.
+  Before, it was accepted. A test that sends such an envelope through the fake must set
+  the recipient and the sender, or expect the exception.
+- `SendMailWrapper::send()` throws `MailApiException` when `mail()` does not accept the
+  message. Before, it returned a successful `SendResult` whatever `mail()` returned. Code
+  that sends through `sendmail://` should catch it like the other wrappers' errors.
 
 ## New Features
 
@@ -19,6 +25,26 @@
 - `MailerFactory::create()` accepted any PSR-7 `UriInterface`, but passed it as is to the
   wrappers, whose constructors require `ByJG\Util\Uri`, so another implementation (e.g.
   `GuzzleHttp\Psr7\Uri`) threw a `TypeError`. It is now converted to a `ByJG\Util\Uri`.
+- `Envelope::getBodyText()` turned any tag starting with `h` into a title, so `<html>`,
+  `<head>` and `<hr>` broke the plain text version. Only `<h1>` to `<h6>` become `# ` lines now.
+- `PHPMailerWrapper::send()` had a `MailApiException` branch that could never run: the mailer
+  throws on errors, so a failed SMTP send throws `PHPMailer\PHPMailer\Exception`, as
+  documented. The dead branch is removed; the behaviour is unchanged.
+- BCC addresses were written as a `Bcc:` header of the message (GHSA-499v-8fr4-x4r7, also
+  fixed in 6.0.1). Over SMTP every recipient could see them and they did not receive the mail.
+  `PHPMailerWrapper` now adds them as BCC recipients. `AmazonSesWrapper` also put the header
+  into the raw message; it now leaves it out and lists To, CC and BCC in `Destinations`.
+  `SendMailWrapper` still passes the `Bcc:` header to `mail()`: sendmail reads the recipients
+  from it and removes it before delivery.
+- `SendMailWrapper` called `mail()` once per To address. `sendmail -t` delivers each call to
+  every To, Cc and Bcc address, so with N To addresses each recipient got N copies. The
+  headers also had `To:` and `Subject:` twice (mail() adds them again), one `Bcc:` line per
+  address ending in `\n` instead of `\r\n`, and a subject that was not MIME-encoded. It now
+  calls `mail()` once, with the headers PHPMailer builds for `mail()` (no To and Subject, one
+  `Bcc:` line, CRLF line endings).
+- `SendMailWrapper` did not pass the sender to sendmail, so the Return-Path (where bounces
+  go) was the server's default. It now passes `-f<from address>`, as PHPMailer does: only
+  for a valid, shell-safe address, and only when `sendmail_path` does not set `-f` itself.
 
 ## Requirements
 

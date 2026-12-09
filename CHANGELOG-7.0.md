@@ -1,8 +1,5 @@
 # Changelog - Version 7.0
 
-> **Status: in development.** This document tracks changes landing on the `7.0` branch.
-> Nothing here is released yet, and the contents may still change.
-
 ## Breaking Changes
 
 - `FakeSenderWrapper::send()` now validates the envelope like the other wrappers: an
@@ -55,9 +52,6 @@
 
 - `byjg/convert` is now `^7.0`.
 - `byjg/webrequest` is now `^7.0`.
-
-While 7.0 is unreleased these resolve to `7.0.x-dev` from each component's
-`7.0` branch, via `minimum-stability: dev` with `prefer-stable: true`.
 
 ## Toolchain
 

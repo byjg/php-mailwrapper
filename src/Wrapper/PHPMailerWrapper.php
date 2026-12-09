@@ -72,7 +72,7 @@ class PHPMailerWrapper extends BaseWrapper
         // Add Blind Carbon Copy
         foreach ($envelope->getBCC() as $bccItem) {
             $bcc = Util::decomposeEmail($bccItem);
-            $mail->addCustomHeader("Bcc: " . $bcc["email"]);
+            $mail->addBCC($bcc["email"], $bcc["name"]);
         }
 
         // Attachments

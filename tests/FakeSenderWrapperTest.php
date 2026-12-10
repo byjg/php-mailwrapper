@@ -6,6 +6,7 @@ namespace Tests;
 
 
 use ByJG\Mail\Envelope;
+use ByJG\Mail\Exception\InvalidEMailException;
 use ByJG\Mail\SendResult;
 use ByJG\Mail\Wrapper\FakeSenderWrapper;
 use ByJG\Util\Uri;
@@ -74,6 +75,31 @@ class FakeSenderWrapperTest extends BaseTestWrapper
         FakeSenderWrapper::clear();
 
         $this->assertSame([], FakeSenderWrapper::getSent());
+    }
+
+    public function testEnvelopeWithoutRecipientIsRejectedAndNotKept(): void
+    {
+        FakeSenderWrapper::clear();
+        $envelope = new Envelope('from@email.com', '', 'Subject', 'Body');
+
+        try {
+            $this->doFakeSend($envelope);
+            $this->fail('InvalidEMailException was not thrown');
+        } catch (InvalidEMailException $e) {
+            $this->assertEquals('Destination Email was not provided', $e->getMessage());
+        }
+
+        $this->assertSame([], FakeSenderWrapper::getSent());
+    }
+
+    public function testEnvelopeWithoutSenderIsRejected(): void
+    {
+        $envelope = new Envelope('', 'to@email.com', 'Subject', 'Body');
+
+        $this->expectException(InvalidEMailException::class);
+        $this->expectExceptionMessage('From email was not provided');
+
+        $this->doFakeSend($envelope);
     }
 
     public function testEmbedImageEnvelope(): void

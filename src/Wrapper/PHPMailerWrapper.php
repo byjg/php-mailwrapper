@@ -4,7 +4,6 @@ namespace ByJG\Mail\Wrapper;
 
 use ByJG\Mail\Envelope;
 use ByJG\Mail\Exception\InvalidEMailException;
-use ByJG\Mail\Exception\MailApiException;
 use ByJG\Mail\Override\PHPMailerOverride;
 use ByJG\Mail\SendResult;
 use ByJG\Mail\Util;
@@ -72,7 +71,7 @@ class PHPMailerWrapper extends BaseWrapper
         // Add Blind Carbon Copy
         foreach ($envelope->getBCC() as $bccItem) {
             $bcc = Util::decomposeEmail($bccItem);
-            $mail->addCustomHeader("Bcc: " . $bcc["email"]);
+            $mail->addBCC($bcc["email"], $bcc["name"]);
         }
 
         // Attachments
@@ -105,7 +104,6 @@ class PHPMailerWrapper extends BaseWrapper
      * @return SendResult
      * @throws Exception
      * @throws InvalidEMailException
-     * @throws MailApiException
      */
     #[\Override]
     public function send(Envelope $envelope): SendResult
@@ -121,9 +119,8 @@ class PHPMailerWrapper extends BaseWrapper
         $mail->Username = $this->uri?->getUsername() ?? '';  // SMTP account username
         $mail->Password = $this->uri?->getPassword() ?? '';  // SMTP account password
 
-        if (!$mail->send()) {
-            throw new MailApiException($mail->ErrorInfo);
-        }
+        // The mailer is created with exceptions enabled: a failure throws PHPMailer's Exception
+        $mail->send();
 
         return new SendResult(true, $mail->getLastMessageID());
     }

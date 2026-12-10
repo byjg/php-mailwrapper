@@ -92,6 +92,14 @@ class EnvelopeTest extends TestCase
         $this->assertEquals("Some title\nOther test\nBreak\n", $this->object->getBodyText());
     }
 
+    public function testGetBodyTextTurnsOnlyHeadingsIntoTitles(): void
+    {
+        $this->object->setBody(
+            '<html><head></head><body><h1>Title</h1><p>Text</p><hr><h2 class="sub">Subtitle</h2></body></html>'
+        );
+        $this->assertEquals("# Title\n\nText\n# Subtitle\n\n", $this->object->getBodyText());
+    }
+
 
     public function testGetAttachments(): void
     {

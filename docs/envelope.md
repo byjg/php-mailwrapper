@@ -61,6 +61,9 @@ $envelope->addBCC('admin@example.com');
 $envelope->setBCC('admin@example.com'); // Replaces all BCC
 ```
 
+BCC addresses receive the message but are never written in its headers, so the other
+recipients do not see them.
+
 ### Subject and Body
 
 ```php
@@ -108,6 +111,8 @@ $envelope->setBody('<h1>Title</h1><p>Paragraph</p>');
 $textBody = $envelope->getBodyText();
 // Returns: "# Title\n\nParagraph\n"
 ```
+
+Only the heading tags `<h1>` to `<h6>` become `# ` lines; other tags are stripped.
 
 This is useful for multipart emails that include both HTML and plain text versions.
 

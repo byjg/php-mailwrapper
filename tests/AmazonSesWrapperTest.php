@@ -145,4 +145,31 @@ class AmazonSesWrapperTest extends BaseTestWrapper
         $this->assertTrue($result->success);
         $this->assertEquals('EXAMPLEf3f73d99b-c63fb06f-d263-41f8-a0fb-d0dc67d56c07-000000', $result->id);
     }
+
+    /**
+     * @throws Exception
+     * @throws InvalidMessageFormatException
+     * @throws InvalidEMailException
+     */
+    public function testBccIsSentAsDestinationAndNotAsHeader(): void
+    {
+        $envelope = $this->getFullEnvelope();
+        $envelope->addBCC('bcc3@email.com', 'Hidden Name');
+
+        [$sent] = $this->doMockedRequest($envelope);
+
+        $this->assertEquals(
+            [
+                'to@email.com',
+                'to2@email.com',
+                'cc1@email.com',
+                'cc2@email.com',
+                'bcc1@email.com',
+                'bcc2@email.com',
+                'bcc3@email.com',
+            ],
+            $sent['Destinations']
+        );
+        $this->assertStringNotContainsStringIgnoringCase('bcc', $sent['RawMessage']['Data']);
+    }
 }

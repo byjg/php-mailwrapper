@@ -82,4 +82,33 @@ class PHPMailerWrapperTest extends BaseTestWrapper
         $envelope = $this->getEmbedImageEnvelope();
         $this->send($envelope, 'embedenvelope');
     }
+
+    public function testBccIsARecipientAndNotAHeader(): void
+    {
+        $envelope = $this->getFullEnvelope();
+        $envelope->addBCC('bcc3@email.com', 'Hidden Name');
+
+        [$mock] = $this->doMockedRequest($envelope);
+
+        $this->assertEquals(
+            [
+                ['bcc1@email.com', ''],
+                ['bcc2@email.com', ''],
+                ['bcc3@email.com', 'Hidden Name'],
+            ],
+            $mock->getBccAddresses()
+        );
+        $this->assertStringNotContainsStringIgnoringCase('bcc', $mock->getFullMessageEnvelope());
+    }
+
+    public function testFailedSendThrowsThePHPMailerException(): void
+    {
+        // Nothing listens on port 1: the connection is refused at once
+        $wrapper = new PHPMailerWrapper(new Uri('smtp://127.0.0.1:1'));
+
+        $this->expectException(Exception::class);
+        $this->expectExceptionMessage('Could not connect to SMTP host');
+
+        $wrapper->send($this->getBasicEnvelope());
+    }
 }

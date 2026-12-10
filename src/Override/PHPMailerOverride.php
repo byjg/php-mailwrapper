@@ -39,4 +39,22 @@ class PHPMailerOverride extends PHPMailer
 
         return ["header" => $this->MIMEHeader, "body" => $this->MIMEBody];
     }
+
+    /**
+     * The extra parameter for mail(): "-f<sender>", so sendmail sets the Return-Path (where bounces go).
+     * The same rule PHPMailer applies in its own mailSend(): only a valid, shell-safe address, and only when
+     * sendmail_path does not set -f already.
+     */
+    public function getSendmailParams(): ?string
+    {
+        if (empty($this->Sender)
+            || !static::validateAddress($this->Sender)
+            || !static::isShellSafe($this->Sender)
+            || str_contains((string)ini_get('sendmail_path'), ' -f')
+        ) {
+            return null;
+        }
+
+        return '-f' . $this->Sender;
+    }
 }
